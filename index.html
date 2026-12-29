@@ -12,16 +12,24 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
 body{display:grid;place-items:center}
-.stage{--u:1vw;width:100vw;height:56.25vw;display:grid;grid-template-columns:calc(27 * var(--u)) 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,#1b2230 0%,transparent 55%),radial-gradient(90% 80% at 100% 100%,#1d1a16 0%,transparent 60%),var(--bg)}
+.stage{--u:1vw;width:100vw;height:56.25vw;display:grid;grid-template-columns:calc(27 * var(--u)) 1fr;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,#1b2230 0%,transparent 55%),radial-gradient(90% 80% at 100% 100%,#1d1a16 0%,transparent 60%),var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="stage">
+<style>
+.alert{grid-row:1;grid-column:1/-1;display:none;align-items:baseline;padding:calc(.5 * var(--u)) calc(2.8 * var(--u));font-size:calc(1.2 * var(--u));font-weight:600;color:#fff;background:var(--ac,#b3402f)}
+.alert.on{display:flex}
+.alert small{font-size:calc(1 * var(--u));font-weight:400;opacity:.9;margin-left:calc(1 * var(--u))}
+.rail{grid-row:2;grid-column:1}
+.cal{grid-row:2;grid-column:2}
+</style>
+<div class="alert" id="alert"></div>
 
 <style>
 .rail{padding:calc(2.2 * var(--u)) calc(2.4 * var(--u)) calc(1.8 * var(--u)) calc(2.8 * var(--u));display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0;min-height:0}
-.clock{font-family:Fraunces,serif;font-weight:300;font-size:calc(7.2 * var(--u));line-height:.95;letter-spacing:-.03em;display:flex;align-items:baseline;gap:calc(.7 * var(--u));font-variant-numeric:tabular-nums}
+.clock{font-family:Fraunces,serif;font-weight:300;font-size:calc(5.9 * var(--u));line-height:.95;letter-spacing:-.03em;display:flex;align-items:baseline;gap:calc(.7 * var(--u));font-variant-numeric:tabular-nums}
 .clock small{font-family:Inter,sans-serif;font-size:calc(1.25 * var(--u));font-weight:500;letter-spacing:.12em;color:var(--mute)}
 .date{font-family:Fraunces,serif;font-weight:400;font-size:calc(1.95 * var(--u));margin-top:calc(.9 * var(--u));color:var(--ink)}
 .date b{font-weight:400;color:var(--accent)}
@@ -31,7 +39,7 @@ body{display:grid;place-items:center}
   <div class="date" id="date"></div>
 
 <style>
-.now{margin-top:calc(1.4 * var(--u));padding-top:calc(1.4 * var(--u));border-top:1px solid var(--line);display:flex;align-items:center;gap:calc(1.3 * var(--u))}
+.now{margin-top:calc(1.1 * var(--u));padding-top:calc(1.1 * var(--u));border-top:1px solid var(--line);display:flex;align-items:center;gap:calc(1.3 * var(--u))}
 .now svg{width:calc(5.2 * var(--u));height:calc(5.2 * var(--u));color:var(--accent);flex:none}
 .now .t{font-family:Fraunces,serif;font-weight:300;font-size:calc(4.8 * var(--u));line-height:1;letter-spacing:-.02em}
 .now .d{font-size:calc(1.15 * var(--u));color:var(--ink);font-weight:500}
@@ -40,20 +48,31 @@ body{display:grid;place-items:center}
 .place{font-size:calc(.8 * var(--u));letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:calc(1.1 * var(--u))}
 .place i{font-style:normal;color:var(--accent)}
 .fc{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(.5 * var(--u));margin-top:calc(.7 * var(--u))}
-.fc>div{background:var(--panel);border:1px solid var(--line);border-radius:calc(.9 * var(--u));padding:calc(.7 * var(--u)) calc(.2 * var(--u)) calc(.65 * var(--u));text-align:center}
+.fc>div{background:var(--panel);border:1px solid var(--line);border-radius:calc(.9 * var(--u));padding:calc(.5 * var(--u)) calc(.2 * var(--u)) calc(.5 * var(--u));text-align:center}
 .fc .n{font-size:calc(.82 * var(--u));letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.fc svg{width:calc(2.2 * var(--u));height:calc(2.2 * var(--u));margin:calc(.35 * var(--u)) 0 calc(.05 * var(--u));color:var(--ink)}
+.fc svg{width:calc(1.9 * var(--u));height:calc(1.9 * var(--u));margin:calc(.2 * var(--u)) 0 0;color:var(--ink)}
 .fc .h{font-size:calc(1.3 * var(--u));font-weight:600}
 .fc .fl{font-size:calc(.8 * var(--u));color:var(--mute)}
-.fc .p{font-size:calc(.84 * var(--u));color:var(--evt);font-weight:600;margin-top:calc(.3 * var(--u))}
+.fc .p{font-size:calc(.84 * var(--u));color:var(--evt);font-weight:600;margin-top:calc(.15 * var(--u))}
 .days{margin-top:calc(.7 * var(--u))}
-.days>div{display:grid;grid-template-columns:calc(3 * var(--u)) calc(1.8 * var(--u)) 1fr auto;align-items:center;gap:calc(.8 * var(--u));padding:calc(.36 * var(--u)) calc(.2 * var(--u));border-top:1px solid var(--line);font-size:calc(1.08 * var(--u))}
+.days>div{display:grid;grid-template-columns:calc(3 * var(--u)) calc(1.8 * var(--u)) 1fr auto;align-items:center;gap:calc(.8 * var(--u));padding:calc(.24 * var(--u)) calc(.2 * var(--u));border-top:1px solid var(--line);font-size:calc(1.08 * var(--u))}
 .days>div:first-child{border-top:0}
 .days .n{font-size:calc(.85 * var(--u));letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .days svg{width:calc(1.7 * var(--u));height:calc(1.7 * var(--u));display:block}
 .days .h{font-weight:600}
 .days .h span{color:var(--mute);font-weight:400;margin-left:calc(.5 * var(--u))}
 .days .p{font-size:calc(.92 * var(--u));color:var(--evt);font-weight:600}
+.sun{display:flex;justify-content:space-between;font-size:calc(.95 * var(--u));color:var(--mute);padding:calc(.4 * var(--u)) calc(.2 * var(--u)) 0;margin-top:calc(.3 * var(--u));border-top:1px solid var(--line)}
+.sun:empty{display:none}
+.sun b{color:var(--ink);font-weight:600;margin-left:calc(.4 * var(--u))}
+.td{margin-top:calc(.7 * var(--u));flex:1 1 0;min-height:0;overflow:hidden}
+.td .r{display:grid;grid-template-columns:calc(6 * var(--u)) 1fr;align-items:baseline;padding:calc(.24 * var(--u)) 0;font-size:calc(1.12 * var(--u));border-top:1px solid var(--line)}
+.td .k{font-size:calc(.78 * var(--u));font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.td .k.t{color:var(--accent)}
+.td .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.td .v.none{color:var(--dim);font-weight:400}
+.td .v time{color:var(--c);font-weight:600;font-size:calc(1 * var(--u));margin-right:calc(.45 * var(--u))}
+.alerting .td .r:nth-child(n+3){display:none}
 </style>
   <section class="now">
     <span id="nowIcon"></span>
@@ -63,29 +82,22 @@ body{display:grid;place-items:center}
   <div class="place">Waterloo, Ontario · next 4 hours <i id="wxNote"></i></div>
   <section class="fc" id="hours"></section>
   <section class="days" id="days"></section>
+  <div class="sun" id="sun"></div>
+  <section class="td" id="td"></section>
 
 <style>
-.baby{margin-top:auto;padding:calc(1.15 * var(--u)) calc(1.3 * var(--u)) calc(1.2 * var(--u));border:1px solid rgba(242,184,75,.38);border-radius:calc(1 * var(--u));background:rgba(242,184,75,.07)}
+.baby{margin-top:calc(.8 * var(--u));flex:none;padding:calc(.8 * var(--u)) calc(1.2 * var(--u)) calc(.95 * var(--u));border:1px solid rgba(242,184,75,.38);border-radius:calc(1 * var(--u));background:rgba(242,184,75,.07)}
 .baby:empty{display:none}
-.baby .bl{font-size:calc(.8 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
-.baby .bw{font-family:Fraunces,serif;font-size:calc(2.5 * var(--u));line-height:1.1;margin-top:calc(.35 * var(--u));display:flex;align-items:baseline;flex-wrap:wrap}
-.baby .bw small{font-family:Inter,sans-serif;font-size:calc(.98 * var(--u));color:var(--mute);margin-left:calc(.7 * var(--u));white-space:nowrap}
-.baby .bar{height:calc(.5 * var(--u));border-radius:calc(1 * var(--u));background:rgba(255,255,255,.1);margin:calc(.85 * var(--u)) 0 calc(.65 * var(--u));overflow:hidden}
+.baby .bl{display:flex;justify-content:space-between;font-size:calc(.8 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.baby .bl span{color:var(--mute);letter-spacing:.08em}
+.baby .bw{display:flex;justify-content:space-between;align-items:baseline;font-family:Fraunces,serif;font-size:calc(2.2 * var(--u));line-height:1.1;margin-top:calc(.3 * var(--u))}
+.baby .bw small{font-family:Inter,sans-serif;font-size:calc(1.02 * var(--u));color:var(--mute);white-space:nowrap}
+.baby .bw small b{color:var(--ink);font-weight:600}
+.baby .bar{height:calc(.5 * var(--u));border-radius:calc(1 * var(--u));background:rgba(255,255,255,.1);margin-top:calc(.6 * var(--u));overflow:hidden}
 .baby .bar i{display:block;height:100%;border-radius:calc(1 * var(--u));background:var(--accent)}
-.baby .bs{display:flex;justify-content:space-between;font-size:calc(.98 * var(--u));color:var(--mute)}
-.baby .bs b{color:var(--ink);font-weight:600}
 </style>
   <section class="baby" id="baby"></section>
 
-<style>
-.next{margin-top:auto;padding-top:calc(.6 * var(--u))}
-.next h2{font-size:calc(.8 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:calc(.45 * var(--u))}
-.next li{list-style:none;display:grid;grid-template-columns:calc(.28 * var(--u)) 1fr auto;gap:calc(.9 * var(--u));align-items:center;padding:calc(.45 * var(--u)) 0;border-top:1px solid var(--line)}
-.next .bar{align-self:stretch;border-radius:calc(1 * var(--u));background:var(--c)}
-.next .ti{font-size:calc(1.2 * var(--u));font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.next .wh{font-size:calc(.92 * var(--u));color:var(--mute);margin-top:calc(.15 * var(--u))}
-.next .in{font-size:calc(.92 * var(--u));color:var(--c);font-weight:600;white-space:nowrap}
-</style>
 </aside>
 
 <style>
@@ -100,7 +112,7 @@ body{display:grid;place-items:center}
 .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(.55 * var(--u));margin-bottom:calc(.55 * var(--u))}
 .dow span{font-size:calc(.82 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding-left:calc(.9 * var(--u))}
 .dow span.on{color:var(--accent)}
-.grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:calc(.55 * var(--u));min-height:0}
+.grid{position:relative;flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:calc(.55 * var(--u));min-height:0}
 .day{background:var(--panel);border:1px solid var(--line);border-radius:calc(1 * var(--u));padding:calc(.7 * var(--u)) calc(.55 * var(--u)) calc(.5 * var(--u));overflow:hidden;min-width:0;display:flex;flex-direction:column;gap:calc(.32 * var(--u))}
 .day.we{background:#12161d}
 .day.past{opacity:.38}
@@ -110,12 +122,16 @@ body{display:grid;place-items:center}
 .today .num{color:var(--accent);font-weight:500}
 .today .num small{color:var(--accent)}
 .hol{font-size:calc(.86 * var(--u));line-height:1.25;color:var(--hol);padding-left:calc(.2 * var(--u));font-weight:500;flex:none}
-.chip{font-size:calc(1 * var(--u));line-height:1.25;font-weight:500;padding:calc(.32 * var(--u)) calc(.4 * var(--u)) calc(.34 * var(--u)) calc(.5 * var(--u));border-radius:calc(.45 * var(--u));border-left:calc(.24 * var(--u)) solid var(--c);background:var(--tint,rgba(134,182,242,.15));color:var(--ink);overflow:hidden;flex:none}
+.chip{font-size:calc(var(--fs,1.08) * var(--u));line-height:1.25;font-weight:500;padding:calc(.32 * var(--u)) calc(.4 * var(--u)) calc(.34 * var(--u)) calc(.5 * var(--u));border-radius:calc(.45 * var(--u));border-left:calc(.24 * var(--u)) solid var(--c);background:var(--tint,rgba(134,182,242,.15));color:var(--ink);overflow:hidden;flex:none}
 .chip .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.chip time{color:var(--c);font-weight:600;font-size:calc(.86 * var(--u));white-space:nowrap}
-.tight .hol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tight .chip .tx{-webkit-line-clamp:2}
+.chip time{color:var(--c);font-weight:600;font-size:.86em;white-space:nowrap}
+.two .hol,.one .hol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.two .chip .tx{-webkit-line-clamp:2}
 .one .chip .tx{-webkit-line-clamp:1}
+.sp{height:calc(1.75 * var(--u));flex:none}
+.span{position:absolute;box-sizing:border-box;height:calc(1.75 * var(--u));line-height:calc(1.75 * var(--u));padding:0 calc(.6 * var(--u));font-size:calc(1.08 * var(--u));font-weight:600;color:var(--ink);background:#2c3f5c;border-left:calc(.24 * var(--u)) solid var(--evt);border-radius:calc(.45 * var(--u));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.span.from{border-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.span.on{border-top-right-radius:0;border-bottom-right-radius:0}
 .more{font-size:calc(.8 * var(--u));color:var(--mute);padding-left:calc(.3 * var(--u))}
 </style>
 <main class="cal">
@@ -148,6 +164,8 @@ const CONFIG = {
   countdown: /^\d{4}-\d\d-\d\d$/.test(CD[1] || '') ? {label: CD[0], date: CD[1]} : null
 };
 const SAMPLE = [];
+/* holidays to leave off the board: lower case names, without "(regional holiday)" */
+const HIDE = [];
 
 let EVENTS = SAMPLE, lastDay = '';
 const $ = id => document.getElementById(id);
@@ -157,7 +175,7 @@ const TINT = {event:'rgba(134,182,242,.15)', birthday:'rgba(242,147,130,.16)'};
 /* sizing and DOM helpers written by hand so the page also works on older browsers */
 const fill = (node, ...kids) => { while (node.firstChild) node.removeChild(node.firstChild); node.append(...kids); };
 function fit(){ const st = document.querySelector('.stage'), w = Math.min(window.innerWidth, window.innerHeight * 16 / 9); st.style.width = w + 'px'; st.style.height = (w * 9 / 16) + 'px'; st.style.setProperty('--u', (w / 100) + 'px'); }
-fit(); window.addEventListener('resize', fit);
+fit(); window.addEventListener('resize', () => { fit(); if (lastDay) renderDay(); });
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -188,7 +206,7 @@ function clean(list){
       return {...e, type, title: raw.replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim()};
     })
     .sort((a,b) => a.date.localeCompare(b.date) || PRI[a.type] - PRI[b.type])
-    .filter(e => { const k = e.date + '|' + e.title.toLowerCase(); if (seen.has(k) || !e.title) return false; seen.add(k); return true; })
+    .filter(e => { const k = e.date + '|' + e.title.toLowerCase(); if (seen.has(k) || !e.title || (e.type === 'holiday' && HIDE.indexOf(e.title.toLowerCase()) > -1)) return false; seen.add(k); return true; })
     .sort((a,b) => a.date.localeCompare(b.date) || toMin(a.time) - toMin(b.time));
 }
 function renderDay(){
@@ -206,15 +224,32 @@ function renderDay(){
   fill(box);
   if (left >= 0 && left <= 280) {
     const done = 280 - left, w = Math.floor(done / 7), r = done % 7, due = D(cd.date);
-    const big = el('div','bw', left === 0 ? 'Due today' : 'Week ' + Math.min(w + 1, 40));
-    if (left > 0) big.append(el('small','', w + (w === 1 ? ' week' : ' weeks') + (r ? ', ' + r + (r === 1 ? ' day' : ' days') : '')));
-    const bar = el('div','bar'), fill = el('i'); fill.style.width = (done / 280 * 100).toFixed(1) + '%'; bar.append(fill);
-    const foot = el('div','bs'), l = el('span'); l.append(el('b','',String(left)), left === 1 ? ' day to go' : ' days to go');
-    foot.append(l, el('span','','Due ' + MON[due.getUTCMonth()].slice(0,3) + ' ' + due.getUTCDate()));
-    box.append(el('div','bl',cd.label), big, bar, foot);
+    const head = el('div','bl',cd.label); head.append(el('span','','Due ' + MON[due.getUTCMonth()].slice(0,3) + ' ' + due.getUTCDate()));
+    const big = el('div','bw', left === 0 ? 'Due today' : 'Week ' + Math.min(w + 1, 40)), togo = el('small');
+    if (left > 0) { togo.append(el('b','',String(left)), left === 1 ? ' day to go' : ' days to go'); big.append(togo); }
+    const bar = el('div','bar'), prog = el('i'); prog.style.width = (done / 280 * 100).toFixed(1) + '%'; bar.append(prog);
+    box.append(head, big, bar);
   }
 
-  const evs = clean(EVENTS), cells = [];
+  /* all-day events that run over consecutive days become one bar */
+  const all = clean(EVENTS), spans = [], inSpan = new Set(), groups = {};
+  all.forEach(e => { if (e.type === 'event' && !e.time) (groups[e.title] = groups[e.title] || []).push(e.date); });
+  Object.keys(groups).forEach(title => {
+    const ds = groups[title].sort(); let a = 0;
+    for (let k = 1; k <= ds.length; k++) if (k === ds.length || ds[k] !== addDays(ds[k-1], 1)) {
+      if (k - a >= 2) { spans.push({title, from: ds[a], to: ds[k-1]}); for (let q = a; q < k; q++) inSpan.add(ds[q] + '|' + title); }
+      a = k;
+    }
+  });
+  const evs = all.filter(e => !(e.type === 'event' && !e.time && inSpan.has(e.date + '|' + e.title)));
+  const slots = {};
+  spans.sort((x,y) => x.from.localeCompare(y.from)).forEach(sp => {
+    const days = []; for (let dte = sp.from < start ? start : sp.from; dte <= sp.to && dte <= end; dte = addDays(dte, 1)) days.push(dte);
+    let n = 0; while (days.some(dte => (slots[dte] || []).indexOf(n) > -1)) n++;
+    days.forEach(dte => (slots[dte] = slots[dte] || []).push(n)); sp.slot = n; sp.days = days;
+  });
+
+  const cells = [], byDate = {};
   for (let i = 0; i < 28; i++){
     const iso = addDays(start, i), dd = D(iso), c = el('div','day');
     if (i % 7 === 0 || i % 7 === 6) c.classList.add('we');
@@ -224,17 +259,64 @@ function renderDay(){
     if (i === 0 || dd.getUTCDate() === 1) num.prepend(el('small','',MON[dd.getUTCMonth()].slice(0,3)));
     if (iso === today) num.append(el('small','','Today'));
     c.append(num);
+    const nSlots = slots[iso] ? Math.max.apply(null, slots[iso]) + 1 : 0;
+    for (let k = 0; k < nSlots; k++) c.append(el('div','sp'));
     const mine = evs.filter(e => e.date === iso);
     mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
     const rest = mine.filter(e => e.type !== 'holiday');
-    if (mine.length >= 3) c.classList.add('tight');
-    if (rest.length >= 3) c.classList.add('one');
     rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[e.type]); ch.style.setProperty('--tint', TINT[e.type]); if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
     if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
-    cells.push(c);
+    cells.push(c); byDate[iso] = c;
   }
-  fill($('grid'), ...cells);
+  const grid = $('grid');
+  fill(grid, ...cells);
 
+  /* draw each bar once per week row, across the days it covers */
+  spans.forEach(sp => {
+    for (let k = 0; k < sp.days.length; ) {
+      let m = k; while (m + 1 < sp.days.length && D(sp.days[m + 1]).getUTCDay() !== 0) m++;
+      const first = byDate[sp.days[k]], last = byDate[sp.days[m]], slot = first.querySelectorAll('.sp')[sp.slot];
+      const inset = slot.offsetLeft - first.offsetLeft, bar = el('div','span', sp.title);
+      if (k > 0 || sp.from < start) bar.classList.add('from');
+      if (m < sp.days.length - 1 || sp.to > end) bar.classList.add('on');
+      bar.style.top = slot.offsetTop + 'px';
+      bar.style.left = (first.offsetLeft + inset) + 'px';
+      bar.style.width = (last.offsetLeft + last.offsetWidth - first.offsetLeft - 2 * inset) + 'px';
+      if (sp.days[m] < today) bar.style.opacity = '.38';
+      grid.append(bar);
+      k = m + 1;
+    }
+  });
+
+  /* busy days: step the text size down until everything fits, and only then shorten names */
+  cells.forEach(c => {
+    const over = () => c.scrollHeight > c.clientHeight + 1 || Array.prototype.some.call(c.querySelectorAll('.tx'), t => t.scrollWidth > t.clientWidth + 1);
+    const sizes = [1.0, 0.93, 0.86];
+    for (let k = 0; k < sizes.length && over(); k++) c.style.setProperty('--fs', sizes[k]);
+    if (over()) { c.classList.add('two'); c.style.setProperty('--fs', 0.93); }
+    if (over()) c.style.setProperty('--fs', 0.86);
+    if (over()) { c.classList.remove('two'); c.classList.add('one'); c.style.setProperty('--fs', 0.93); }
+    if (over()) c.style.setProperty('--fs', 0.86);
+  });
+
+  /* today and tomorrow, larger, in the left column */
+  const tomorrow = addDays(today, 1), rows = [];
+  const dayList = iso => spans.filter(sp => sp.from <= iso && sp.to >= iso).map(sp => ({title: sp.title, type: 'event', time: ''}))
+    .concat(evs.filter(e => e.date === iso && e.type !== 'holiday'));
+  [[today, 'Today', 't'], [tomorrow, 'Tomorrow', '']].forEach(g => {
+    const list = dayList(g[0]);
+    (list.length ? list : [null]).forEach((e, n) => {
+      const r = el('div','r'), v = el('div', e ? 'v' : 'v none');
+      if (e) { v.style.setProperty('--c', COLOR[e.type]); if (e.time) v.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); v.append(e.title + (e.type === 'birthday' ? '\u2019s birthday' : '')); }
+      else v.textContent = 'Nothing on';
+      r.append(el('div', 'k ' + g[2], n === 0 ? g[1] : ''), v); r.dataset.day = g[2] || 'm';
+      rows.push(r);
+    });
+  });
+  /* room for four rows (two when an alert strip is showing): keep at least one for tomorrow */
+  const tRows = rows.filter(r => r.dataset.day === 't'), mRows = rows.filter(r => r.dataset.day !== 't');
+  const keep = tRows.slice(0, 3).concat(mRows.slice(0, 4 - Math.min(tRows.length, 3)));
+  fill($('td'), ...keep);
 }
 async function loadEvents(){
   if (!CONFIG.eventsUrl) { $('evNote').textContent = 'No calendar connected'; return; }
@@ -274,6 +356,9 @@ function renderWx(w, sample){
   fill($('nowFeels'), 'Feels like ', el('b','',Math.round(w.now.f) + '\u00B0'));
   fill($('nowPrecip'), 'Precipitation ', el('b','',PR(w.now.mm, w.now.cm)), );
   $('wxNote').textContent = sample ? '\u00B7 sample' : '';
+  const T12 = t => { const h = +t.slice(11,13); return (h % 12 || 12) + t.slice(13,16) + (h < 12 ? ' AM' : ' PM'); }, sun = $('sun');
+  fill(sun);
+  if (w.sun) { const a = el('span','','Sunrise'), b = el('span','','Sunset'); a.append(el('b','',T12(w.sun.rise))); b.append(el('b','',T12(w.sun.set))); sun.append(a, b); }
   fill($('hours'), ...w.hours.slice(0,4).map(h => {
     const box = el('div');
     box.append(el('div','n',HR(h.hour)), icon(h.code), el('div','h',Math.round(h.t) + '\u00B0'), el('div','fl','feels ' + Math.round(h.f) + '\u00B0'), el('div','p',PR(h.mm, h.cm)));
@@ -291,10 +376,11 @@ async function loadWx(){
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon
       + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall'
       + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall&forecast_hours=5'
-      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max&forecast_days=4'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunrise,sunset&forecast_days=4'
       + '&timezone=' + encodeURIComponent(CONFIG.tz);
     const j = await (await fetch(u, {cache:'no-store'})).json(), c = j.current, h = j.hourly, d = j.daily;
     renderWx({
+      sun: d.sunrise && d.sunset ? {rise: d.sunrise[0], set: d.sunset[0]} : null,
       now: {t:c.temperature_2m, f:c.apparent_temperature, code:c.weather_code, mm:c.precipitation, cm:c.snowfall},
       hours: h.time.map((t,i) => ({hour:+t.slice(11,13), t:h.temperature_2m[i], f:h.apparent_temperature[i], code:h.weather_code[i], mm:h.precipitation[i], cm:h.snowfall[i]})).slice(1),
       days: d.time.map((date,i) => ({date, code:d.weather_code[i], hi:d.temperature_2m_max[i], lo:d.temperature_2m_min[i], mm:d.precipitation_sum[i], cm:d.snowfall_sum[i], pop:d.precipitation_probability_max[i]})).slice(1)
@@ -308,7 +394,37 @@ async function loadWx(){
   }
 }
 
+/* ---------- weather alerts (Environment Canada, api.weather.gc.ca) ---------- */
+function showAlerts(list){
+  const box = $('alert'), was = box.classList.contains('on');
+  fill(box);
+  if (list.length) {
+    const rank = {warning:0, watch:1, advisory:2, statement:3}, colour = {red:'#b3312f', orange:'#b85a1c', yellow:'#8f7413', warning:'#b3312f', watch:'#b85a1c', advisory:'#8f7413', statement:'#3d5a80'};
+    list.sort((a,b) => (rank[a.alert_type] === undefined ? 9 : rank[a.alert_type]) - (rank[b.alert_type] === undefined ? 9 : rank[b.alert_type]));
+    const top = list[0], name = String(top.alert_name_en || 'Weather alert');
+    box.style.setProperty('--ac', colour[String(top.risk_colour_en || '').toLowerCase()] || colour[top.alert_type] || colour.warning);
+    let until = '';
+    if (top.event_end_datetime) until = ' \u00B7 until ' + new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date(top.event_end_datetime));
+    box.append(name.charAt(0).toUpperCase() + name.slice(1) + (list.length > 1 ? ' (+' + (list.length - 1) + ' more)' : ''), el('small','',(top.feature_name_en || 'Waterloo') + until));
+  }
+  box.classList.toggle('on', list.length > 0);
+  document.querySelector('.stage').classList.toggle('alerting', list.length > 0);
+  if (was !== list.length > 0 && lastDay) renderDay();
+}
+async function loadAlerts(){
+  if (HASH.get('demo') === 'alert') return showAlerts([{alert_type:'warning', alert_name_en:'snowfall warning', feature_name_en:'Waterloo - Wellington', event_end_datetime:new Date(Date.now() + 9 * 36e5).toISOString()}]);
+  try {
+    const b = [CONFIG.lon - .05, CONFIG.lat - .04, CONFIG.lon + .05, CONFIG.lat + .04].map(n => n.toFixed(3)).join(',');
+    const j = await (await fetch('https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=20&bbox=' + b, {cache:'no-store'})).json(), seen = {};
+    showAlerts((j.features || []).map(f => f.properties || {}).filter(p => {
+      if (p.status_en === 'ended' || (p.expiration_datetime && Date.parse(p.expiration_datetime) < Date.now()) || seen[p.alert_name_en]) return false;
+      return seen[p.alert_name_en] = true;
+    }));
+  } catch (e) { /* leave whatever is showing */ }
+}
+
 tick(); setInterval(tick, 1000);
+loadAlerts(); setInterval(loadAlerts, 10 * 60 * 1000);
 loadEvents(); setInterval(loadEvents, 20 * 60 * 1000);
 loadWx(); setInterval(loadWx, 20 * 60 * 1000);
 </script>
