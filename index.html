@@ -114,6 +114,8 @@ body{display:grid;place-items:center}
 .hol{font-size:calc(.86 * var(--u));line-height:1.25;color:var(--hol);padding-left:calc(.2 * var(--u));font-weight:500;flex:none}
 .chip{font-size:calc(var(--fs,1.08) * var(--u));line-height:1.25;font-weight:500;padding:calc(.32 * var(--u)) calc(.4 * var(--u)) calc(.34 * var(--u)) calc(.5 * var(--u));border-radius:calc(.45 * var(--u));border-left:calc(.24 * var(--u)) solid var(--c);background:var(--tint,rgba(134,182,242,.15));color:var(--ink);overflow:hidden;flex:none}
 .chip .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.chip .tx.line{display:block;white-space:nowrap}
+.chip svg{display:inline-block;width:.95em;height:.95em;vertical-align:-.13em;margin-right:.38em;color:var(--c);opacity:.9}
 .chip time{color:var(--c);font-weight:600;font-size:.86em;white-space:nowrap}
 .two .hol,.one .hol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .two .chip .tx{-webkit-line-clamp:2}
@@ -160,6 +162,7 @@ let EVENTS = SAMPLE, lastDay = '';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const COLOR = {event:'var(--evt)', birthday:'var(--bday)', holiday:'var(--hol)'};
+const CAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v3"/><path d="M5 20v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8"/><path d="M3 20h18"/><path d="M5 15c1.2 0 1.2 1 2.3 1s1.2-1 2.4-1 1.2 1 2.3 1 1.2-1 2.3-1 1.2 1 2.4 1 1.1-1 2.3-1"/></svg>';
 const TINT = {event:'rgba(134,182,242,.15)', birthday:'rgba(242,147,130,.16)'};
 /* sizing and DOM helpers written by hand so the page also works on older browsers */
 const fill = (node, ...kids) => { while (node.firstChild) node.removeChild(node.firstChild); node.append(...kids); };
@@ -257,7 +260,7 @@ function renderDay(){
     const mine = evs.filter(e => e.date === iso);
     mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
     const rest = mine.filter(e => e.type !== 'holiday');
-    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[e.type]); ch.style.setProperty('--tint', TINT[e.type]); if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
+    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[e.type]); ch.style.setProperty('--tint', TINT[e.type]); if (e.type === 'birthday') { const ic = el('span'); ic.innerHTML = CAKE; tx.append(ic.firstChild); tx.classList.add('line'); } if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
     if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
     cells.push(c); byDate[iso] = c;
   }
@@ -279,6 +282,13 @@ function renderDay(){
       grid.append(bar);
       k = m + 1;
     }
+  });
+
+  /* birthdays: keep the icon and name on one line by shrinking that entry a little; wrap only if it still will not fit */
+  Array.prototype.forEach.call(grid.querySelectorAll('.tx.line'), tx => {
+    const sizes = [1.0, 0.93, 0.86]; let k = 0;
+    while (tx.scrollWidth > tx.clientWidth + 1 && k < sizes.length) tx.parentNode.style.fontSize = 'calc(' + sizes[k++] + ' * var(--u))';
+    if (tx.scrollWidth > tx.clientWidth + 1) { tx.classList.remove('line'); tx.parentNode.style.fontSize = ''; }
   });
 
   /* busy days: step the text size down until everything fits, and only then shorten names */
