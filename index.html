@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1015;--panel:#151a22;--panel2:#1a2029;--line:rgba(255,255,255,.07);--ink:#f4efe6;--mute:#8c94a3;--dim:#5d6573;--accent:#f2b84b;--bday:#f29382;--hol:#86bea1;--evt:#86b6f2}
+:root{--bg:#0d1015;--panel:#151a22;--panel2:#1a2029;--line:rgba(255,255,255,.07);--ink:#f4efe6;--mute:#8c94a3;--dim:#5d6573;--accent:#f2b84b;--bday:#f29382;--hol:#86bea1;--evt:#86b6f2;--pink:#f29ac6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
 body{display:grid;place-items:center}
@@ -161,9 +161,12 @@ function familyDay(year){ const d = new Date(Date.UTC(year, 1, 1, 12)); d.setUTC
 let EVENTS = SAMPLE, lastDay = '';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const COLOR = {event:'var(--evt)', birthday:'var(--bday)', holiday:'var(--hol)'};
+const COLOR = {event:'var(--evt)', birthday:'var(--bday)', holiday:'var(--hol)', pink:'var(--pink)'};
+/* words that turn an event pink, from the address: #...&pink=word,word */
+const PINK = (HASH.get('pink') || '').toLowerCase().split(',').map(w => w.trim().replace(/[^a-z0-9 ]/g, '')).filter(Boolean);
+const look = e => e.type === 'event' && PINK.some(w => new RegExp('\\b' + w + '\\b', 'i').test(e.title)) ? 'pink' : e.type;
 const CAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v3"/><path d="M5 20v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8"/><path d="M3 20h18"/><path d="M5 15c1.2 0 1.2 1 2.3 1s1.2-1 2.4-1 1.2 1 2.3 1 1.2-1 2.3-1 1.2 1 2.4 1 1.1-1 2.3-1"/></svg>';
-const TINT = {event:'rgba(134,182,242,.15)', birthday:'rgba(242,147,130,.16)'};
+const TINT = {event:'rgba(134,182,242,.15)', birthday:'rgba(242,147,130,.16)', pink:'rgba(242,154,198,.17)'};
 /* sizing and DOM helpers written by hand so the page also works on older browsers */
 const fill = (node, ...kids) => { while (node.firstChild) node.removeChild(node.firstChild); node.append(...kids); };
 function fit(){ const st = document.querySelector('.stage'), w = Math.min(window.innerWidth, window.innerHeight * 16 / 9); st.style.width = w + 'px'; st.style.height = (w * 9 / 16) + 'px'; st.style.setProperty('--u', (w / 100) + 'px'); }
@@ -260,7 +263,7 @@ function renderDay(){
     const mine = evs.filter(e => e.date === iso);
     mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
     const rest = mine.filter(e => e.type !== 'holiday');
-    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[e.type]); ch.style.setProperty('--tint', TINT[e.type]); if (e.type === 'birthday') { const ic = el('span'); ic.innerHTML = CAKE; tx.append(ic.firstChild); tx.classList.add('line'); } if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
+    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[look(e)]); ch.style.setProperty('--tint', TINT[look(e)]); if (e.type === 'birthday') { const ic = el('span'); ic.innerHTML = CAKE; tx.append(ic.firstChild); tx.classList.add('line'); } if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
     if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
     cells.push(c); byDate[iso] = c;
   }
@@ -278,6 +281,7 @@ function renderDay(){
       bar.style.top = slot.offsetTop + 'px';
       bar.style.left = (first.offsetLeft + inset) + 'px';
       bar.style.width = (last.offsetLeft + last.offsetWidth - first.offsetLeft - 2 * inset) + 'px';
+      if (look({type:'event', title: sp.title}) === 'pink') { bar.style.background = '#5a3148'; bar.style.borderLeftColor = 'var(--pink)'; }
       if (sp.days[m] < today) bar.style.opacity = '.38';
       grid.append(bar);
       k = m + 1;
