@@ -105,9 +105,13 @@ body{display:grid;place-items:center}
 .num small{font-family:Inter,sans-serif;font-size:.8cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .today .num{color:var(--accent);font-weight:500}
 .today .num small{color:var(--accent)}
-.hol{font-size:.86cqw;line-height:1.25;color:var(--hol);padding-left:.2cqw;font-weight:500}
-.chip{font-size:1cqw;line-height:1.25;font-weight:500;padding:.32cqw .4cqw .34cqw .5cqw;border-radius:.45cqw;border-left:.24cqw solid var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+.hol{font-size:.86cqw;line-height:1.25;color:var(--hol);padding-left:.2cqw;font-weight:500;flex:none}
+.chip{font-size:1cqw;line-height:1.25;font-weight:500;padding:.32cqw .4cqw .34cqw .5cqw;border-radius:.45cqw;border-left:.24cqw solid var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink);overflow:hidden;flex:none}
+.chip .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .chip time{color:var(--c);font-weight:600;font-size:.86cqw;white-space:nowrap}
+.tight .hol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tight .chip .tx{-webkit-line-clamp:2}
+.one .chip .tx{-webkit-line-clamp:1}
 .more{font-size:.8cqw;color:var(--mute);padding-left:.3cqw}
 </style>
 <main class="cal">
@@ -168,8 +172,14 @@ function tick(){
 
 /* ---------- calendar ---------- */
 function clean(list){
-  const seen = new Set();
-  return list.map(e => ({...e, title: String(e.title || '').replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim(), type: COLOR[e.type] ? e.type : 'event'}))
+  const seen = new Set(), PRI = {holiday:0, birthday:1, event:2};
+  return list.map(e => {
+      const raw = String(e.title || '');
+      let type = COLOR[e.type] ? e.type : 'event';
+      if (type === 'birthday' && !/birthday|bday/i.test(raw)) type = 'event';
+      return {...e, type, title: raw.replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim()};
+    })
+    .sort((a,b) => a.date.localeCompare(b.date) || PRI[a.type] - PRI[b.type])
     .filter(e => { const k = e.date + '|' + e.title.toLowerCase(); if (seen.has(k) || !e.title) return false; seen.add(k); return true; })
     .sort((a,b) => a.date.localeCompare(b.date) || toMin(a.time) - toMin(b.time));
 }
@@ -207,7 +217,9 @@ function renderDay(){
     const mine = evs.filter(e => e.date === iso);
     mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
     const rest = mine.filter(e => e.type !== 'holiday');
-    rest.slice(0,3).forEach(e => { const ch = el('div','chip'); ch.style.setProperty('--c', COLOR[e.type]); if (e.time) ch.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); ch.append((e.time ? ' ' : '') + e.title); c.append(ch); });
+    if (mine.length >= 3) c.classList.add('tight');
+    if (rest.length >= 3) c.classList.add('one');
+    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[e.type]); if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
     if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
     cells.push(c);
   }
