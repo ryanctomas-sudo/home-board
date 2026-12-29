@@ -65,6 +65,19 @@ body{display:grid;place-items:center}
   <section class="days" id="days"></section>
 
 <style>
+.baby{margin-top:auto;padding:1.15cqw 1.3cqw 1.2cqw;border:1px solid rgba(242,184,75,.38);border-radius:1cqw;background:rgba(242,184,75,.07)}
+.baby:empty{display:none}
+.baby .bl{font-size:.8cqw;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.baby .bw{font-family:Fraunces,serif;font-size:2.5cqw;line-height:1.1;margin-top:.35cqw;display:flex;align-items:baseline;flex-wrap:wrap}
+.baby .bw small{font-family:Inter,sans-serif;font-size:.98cqw;color:var(--mute);margin-left:.7cqw;white-space:nowrap}
+.baby .bar{height:.5cqw;border-radius:1cqw;background:rgba(255,255,255,.1);margin:.85cqw 0 .65cqw;overflow:hidden}
+.baby .bar i{display:block;height:100%;border-radius:1cqw;background:var(--accent)}
+.baby .bs{display:flex;justify-content:space-between;font-size:.98cqw;color:var(--mute)}
+.baby .bs b{color:var(--ink);font-weight:600}
+</style>
+  <section class="baby" id="baby"></section>
+
+<style>
 .next{margin-top:auto;padding-top:.6cqw}
 .next h2{font-size:.8cqw;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:.45cqw}
 .next li{list-style:none;display:grid;grid-template-columns:.28cqw 1fr auto;gap:.9cqw;align-items:center;padding:.45cqw 0;border-top:1px solid var(--line)}
@@ -76,16 +89,11 @@ body{display:grid;place-items:center}
 </aside>
 
 <style>
-.cal{padding:2.2cqw 2.6cqw 1.5cqw 2.2cqw;display:flex;flex-direction:column;min-width:0;min-height:0}
+.cal{padding:2.2cqw 2.6cqw 2.2cqw 2.2cqw;display:flex;flex-direction:column;min-width:0;min-height:0}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1cqw}
-.count{display:flex;align-items:center;gap:.9cqw;padding:.4cqw 1.3cqw .4cqw 1.1cqw;border:1px solid rgba(242,184,75,.38);border-radius:1cqw;background:rgba(242,184,75,.07)}
-.count:empty{display:none}
-.count b{font-family:Fraunces,serif;font-weight:400;font-size:2.6cqw;line-height:1;color:var(--accent)}
-.count .cl{font-size:1.08cqw;font-weight:600}
-.count .cs{font-size:.86cqw;color:var(--mute);margin-top:.1cqw}
 .head h1{font-family:Fraunces,serif;font-weight:400;font-size:2.5cqw;letter-spacing:-.01em}
 .head h1 span{color:var(--mute)}
-.legend{display:flex;gap:1.6cqw;font-size:.9cqw;color:var(--mute);align-items:center;justify-content:flex-end;margin-top:.8cqw}
+.legend{display:flex;gap:1.6cqw;font-size:.9cqw;color:var(--mute);align-items:center;justify-content:flex-end}
 .legend b{display:inline-block;width:.6cqw;height:.6cqw;border-radius:50%;margin-right:.45cqw;background:var(--c)}
 .legend em{font-style:normal;color:var(--accent);border:1px solid rgba(242,184,75,.4);border-radius:2cqw;padding:.15cqw .7cqw;font-size:.78cqw}
 .legend em:empty{display:none}
@@ -113,16 +121,15 @@ body{display:grid;place-items:center}
 <main class="cal">
   <div class="head">
     <h1 id="range"></h1>
-    <div class="count" id="count"></div>
-  </div>
-  <div class="dow" id="dow"></div>
-  <div class="grid" id="grid"></div>
   <div class="legend">
     <em id="evNote"></em>
     <span><b style="--c:var(--evt)"></b>Events</span>
     <span><b style="--c:var(--bday)"></b>Birthdays</span>
     <span><b style="--c:var(--hol)"></b>Holidays</span>
   </div>
+  </div>
+  <div class="dow" id="dow"></div>
+  <div class="grid" id="grid"></div>
 </main>
 </div>
 
@@ -189,15 +196,17 @@ function renderDay(){
   $('range').append(m1 === m2 ? m1 + ' ' : m1 + ' to ' + m2 + ' ', el('span','',y));
   $('dow').replaceChildren(...DOW.map((n,i) => el('span', i === dow ? 'on' : '', n)));
 
-  const cd = CONFIG.countdown, left = cd ? diffDays(today, cd.date) : -1, box = $('count');
+  /* week tracker: counts a 40 week (280 day) term back from the date in the address */
+  const cd = CONFIG.countdown, left = cd ? diffDays(today, cd.date) : -1, box = $('baby');
   box.replaceChildren();
-  if (left >= 0) {
-    const w = Math.floor(left / 7), r = left % 7, t = el('div'), due = D(cd.date);
-    const parts = [w ? w + (w === 1 ? ' week' : ' weeks') : '', r ? r + (r === 1 ? ' day' : ' days') : ''].filter(Boolean).join(', ');
-    t.append(el('div','cl', left === 0 ? cd.label + ' is due today' : (left === 1 ? 'day until ' : 'days until ') + cd.label),
-      el('div','cs', (left > 6 ? parts + ' \u00B7 ' : '') + 'due ' + MON[due.getUTCMonth()].slice(0,3) + ' ' + due.getUTCDate()));
-    if (left > 0) box.append(el('b','',String(left)));
-    box.append(t);
+  if (left >= 0 && left <= 280) {
+    const done = 280 - left, w = Math.floor(done / 7), r = done % 7, due = D(cd.date);
+    const big = el('div','bw', left === 0 ? 'Due today' : 'Week ' + Math.min(w + 1, 40));
+    if (left > 0) big.append(el('small','', w + (w === 1 ? ' week' : ' weeks') + (r ? ', ' + r + (r === 1 ? ' day' : ' days') : '')));
+    const bar = el('div','bar'), fill = el('i'); fill.style.width = (done / 280 * 100).toFixed(1) + '%'; bar.append(fill);
+    const foot = el('div','bs'), l = el('span'); l.append(el('b','',String(left)), left === 1 ? ' day to go' : ' days to go');
+    foot.append(l, el('span','','Due ' + MON[due.getUTCMonth()].slice(0,3) + ' ' + due.getUTCDate()));
+    box.append(el('div','bl',cd.label), big, bar, foot);
   }
 
   const evs = clean(EVENTS), cells = [];
