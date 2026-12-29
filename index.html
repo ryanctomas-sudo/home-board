@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Board</title>
+<meta name="claude:search" content="A dark wall display board for a TV: a large clock and date, current weather and four day forecast for Waterloo, Ontario, a coming up list, and a four week calendar grid with birthdays, holidays and events in different colors. A custom replacement for a DakBoard style family calendar screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1015;--panel:#151a22;--panel2:#1a2029;--line:rgba(255,255,255,.07);--ink:#f4efe6;--mute:#8c94a3;--dim:#5d6573;--accent:#f2b84b;--bday:#f29382;--hol:#86bea1;--evt:#86b6f2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+body{display:grid;place-items:center}
+.stage{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:size;display:grid;grid-template-columns:27cqw 1fr;grid-template-rows:minmax(0,1fr);overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,#1b2230 0%,transparent 55%),radial-gradient(90% 80% at 100% 100%,#1d1a16 0%,transparent 60%),var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+
+<style>
+.rail{padding:2.2cqw 2.4cqw 1.8cqw 2.8cqw;display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0;min-height:0}
+.clock{font-family:Fraunces,serif;font-weight:300;font-size:7.2cqw;line-height:.95;letter-spacing:-.03em;display:flex;align-items:baseline;gap:.7cqw;font-variant-numeric:tabular-nums}
+.clock small{font-family:Inter,sans-serif;font-size:1.25cqw;font-weight:500;letter-spacing:.12em;color:var(--mute)}
+.date{font-family:Fraunces,serif;font-weight:400;font-size:1.95cqw;margin-top:.9cqw;color:var(--ink)}
+.date b{font-weight:400;color:var(--accent)}
+</style>
+<aside class="rail">
+  <div class="clock"><span id="hm"></span><small id="ampm"></small></div>
+  <div class="date" id="date"></div>
+
+<style>
+.now{margin-top:1.4cqw;padding-top:1.4cqw;border-top:1px solid var(--line);display:flex;align-items:center;gap:1.3cqw}
+.now svg{width:5.2cqw;height:5.2cqw;color:var(--accent);flex:none}
+.now .t{font-family:Fraunces,serif;font-weight:300;font-size:4.8cqw;line-height:1;letter-spacing:-.02em}
+.now .d{font-size:1.15cqw;color:var(--ink);font-weight:500}
+.now .f{font-size:1cqw;color:var(--mute);margin-top:.22cqw}
+.now .f b{color:var(--ink);font-weight:600}
+.place{font-size:.8cqw;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:1.1cqw}
+.place i{font-style:normal;color:var(--accent)}
+.fc{display:grid;grid-template-columns:repeat(4,1fr);gap:.5cqw;margin-top:.7cqw}
+.fc>div{background:var(--panel);border:1px solid var(--line);border-radius:.9cqw;padding:.7cqw .2cqw .65cqw;text-align:center}
+.fc .n{font-size:.82cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.fc svg{width:2.2cqw;height:2.2cqw;margin:.35cqw 0 .05cqw;color:var(--ink)}
+.fc .h{font-size:1.3cqw;font-weight:600}
+.fc .fl{font-size:.8cqw;color:var(--mute)}
+.fc .p{font-size:.84cqw;color:var(--evt);font-weight:600;margin-top:.3cqw}
+.days{margin-top:.7cqw}
+.days>div{display:grid;grid-template-columns:3cqw 1.8cqw 1fr auto;align-items:center;gap:.8cqw;padding:.36cqw .2cqw;border-top:1px solid var(--line);font-size:1.08cqw}
+.days>div:first-child{border-top:0}
+.days .n{font-size:.85cqw;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.days svg{width:1.7cqw;height:1.7cqw;display:block}
+.days .h{font-weight:600}
+.days .h span{color:var(--mute);font-weight:400;margin-left:.5cqw}
+.days .p{font-size:.92cqw;color:var(--evt);font-weight:600}
+</style>
+  <section class="now">
+    <span id="nowIcon"></span>
+    <div class="t" id="nowTemp"></div>
+    <div><div class="d" id="nowDesc"></div><div class="f" id="nowFeels"></div><div class="f" id="nowPrecip"></div></div>
+  </section>
+  <div class="place">Waterloo, Ontario · next 4 hours <i id="wxNote"></i></div>
+  <section class="fc" id="hours"></section>
+  <section class="days" id="days"></section>
+
+<style>
+.next{margin-top:auto;padding-top:.6cqw}
+.next h2{font-size:.8cqw;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin-bottom:.45cqw}
+.next li{list-style:none;display:grid;grid-template-columns:.28cqw 1fr auto;gap:.9cqw;align-items:center;padding:.45cqw 0;border-top:1px solid var(--line)}
+.next .bar{align-self:stretch;border-radius:1cqw;background:var(--c)}
+.next .ti{font-size:1.2cqw;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next .wh{font-size:.92cqw;color:var(--mute);margin-top:.15cqw}
+.next .in{font-size:.92cqw;color:var(--c);font-weight:600;white-space:nowrap}
+</style>
+  <section class="next">
+    <h2>Coming up</h2>
+    <ul id="next"></ul>
+  </section>
+</aside>
+
+<style>
+.cal{padding:2.2cqw 2.6cqw 1.5cqw 2.2cqw;display:flex;flex-direction:column;min-width:0;min-height:0}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1cqw}
+.count{display:flex;align-items:center;gap:.9cqw;padding:.4cqw 1.3cqw .4cqw 1.1cqw;border:1px solid rgba(242,184,75,.38);border-radius:1cqw;background:rgba(242,184,75,.07)}
+.count:empty{display:none}
+.count b{font-family:Fraunces,serif;font-weight:400;font-size:2.6cqw;line-height:1;color:var(--accent)}
+.count .cl{font-size:1.08cqw;font-weight:600}
+.count .cs{font-size:.86cqw;color:var(--mute);margin-top:.1cqw}
+.head h1{font-family:Fraunces,serif;font-weight:400;font-size:2.5cqw;letter-spacing:-.01em}
+.head h1 span{color:var(--mute)}
+.legend{display:flex;gap:1.6cqw;font-size:.9cqw;color:var(--mute);align-items:center;justify-content:flex-end;margin-top:.8cqw}
+.legend b{display:inline-block;width:.6cqw;height:.6cqw;border-radius:50%;margin-right:.45cqw;background:var(--c)}
+.legend em{font-style:normal;color:var(--accent);border:1px solid rgba(242,184,75,.4);border-radius:2cqw;padding:.15cqw .7cqw;font-size:.78cqw}
+.legend em:empty{display:none}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:.55cqw;margin-bottom:.55cqw}
+.dow span{font-size:.82cqw;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding-left:.9cqw}
+.dow span.on{color:var(--accent)}
+.grid{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(4,1fr);gap:.55cqw;min-height:0}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:1cqw;padding:.7cqw .55cqw .5cqw;overflow:hidden;min-width:0;display:flex;flex-direction:column;gap:.32cqw}
+.day.we{background:#12161d}
+.day.past{opacity:.38}
+.day.today{background:linear-gradient(180deg,rgba(242,184,75,.13),rgba(242,184,75,.03) 60%),var(--panel2);border-color:rgba(242,184,75,.65);box-shadow:0 0 2.4cqw rgba(242,184,75,.12)}
+.num{font-family:Fraunces,serif;font-size:1.55cqw;font-weight:400;line-height:1.1;color:#c9ccd3;display:flex;align-items:baseline;gap:.4cqw;padding-left:.2cqw}
+.num small{font-family:Inter,sans-serif;font-size:.8cqw;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.today .num{color:var(--accent);font-weight:500}
+.today .num small{color:var(--accent)}
+.hol{font-size:.86cqw;line-height:1.25;color:var(--hol);padding-left:.2cqw;font-weight:500}
+.chip{font-size:1cqw;line-height:1.25;font-weight:500;padding:.32cqw .4cqw .34cqw .5cqw;border-radius:.45cqw;border-left:.24cqw solid var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex:none}
+.chip time{color:var(--c);font-weight:600;font-size:.86cqw;white-space:nowrap}
+.more{font-size:.8cqw;color:var(--mute);padding-left:.3cqw}
+</style>
+<main class="cal">
+  <div class="head">
+    <h1 id="range"></h1>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="dow" id="dow"></div>
+  <div class="grid" id="grid"></div>
+  <div class="legend">
+    <em id="evNote"></em>
+    <span><b style="--c:var(--evt)"></b>Events</span>
+    <span><b style="--c:var(--bday)"></b>Birthdays</span>
+    <span><b style="--c:var(--hol)"></b>Holidays</span>
+  </div>
+</main>
+</div>
+
+<script>
+/* ---------- settings ----------
+   Nothing personal lives in this file. The calendar feed and the countdown are read from the
+   part of the address after the # sign, for example:
+   index.html#feed=https://script.google.com/macros/s/XXXX/exec&count=Big%20Day|2027-01-01
+   feed returns JSON like [{"date":"2027-01-04","time":"9:00 AM","title":"Dentist","type":"event"}]
+   (type is "event", "birthday" or "holiday"). */
+const HASH = new URLSearchParams(location.hash.slice(1));
+const CD = (HASH.get('count') || '').split('|');
+const CONFIG = {
+  lat: 43.4643, lon: -80.5204, tz: 'America/Toronto',
+  eventsUrl: /^https:\/\//.test(HASH.get('feed') || '') ? HASH.get('feed') : '',
+  countdown: /^\d{4}-\d\d-\d\d$/.test(CD[1] || '') ? {label: CD[0], date: CD[1]} : null
+};
+const SAMPLE = [];
+
+let EVENTS = SAMPLE, lastDay = '';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const COLOR = {event:'var(--evt)', birthday:'var(--bday)', holiday:'var(--hol)'};
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- dates (always in the board's time zone) ---------- */
+const todayISO = () => new Intl.DateTimeFormat('en-CA',{timeZone:CONFIG.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const D = iso => new Date(iso + 'T12:00:00Z');
+const addDays = (iso, n) => { const d = D(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); };
+const diffDays = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+const toMin = t => { const m = /(\d+):(\d+)\s*(AM|PM)?/i.exec(t || ''); if (!m) return -1; let h = +m[1] % 12; if (/pm/i.test(m[3] || '')) h += 12; return h * 60 + +m[2]; };
+
+/* ---------- clock ---------- */
+function tick(){
+  const parts = new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(new Date());
+  const g = t => (parts.find(p => p.type === t) || {}).value || '';
+  $('hm').textContent = g('hour') + ':' + g('minute');
+  $('ampm').textContent = g('dayPeriod');
+  const t = todayISO();
+  if (t !== lastDay) { lastDay = t; renderDay(); }
+}
+
+/* ---------- calendar ---------- */
+function clean(list){
+  const seen = new Set();
+  return list.map(e => ({...e, title: String(e.title || '').replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim(), type: COLOR[e.type] ? e.type : 'event'}))
+    .filter(e => { const k = e.date + '|' + e.title.toLowerCase(); if (seen.has(k) || !e.title) return false; seen.add(k); return true; })
+    .sort((a,b) => a.date.localeCompare(b.date) || toMin(a.time) - toMin(b.time));
+}
+function renderDay(){
+  const today = lastDay, d = D(today), dow = d.getUTCDay(), start = addDays(today, -dow), end = addDays(start, 27);
+  const wd = new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long'}).format(d);
+  $('date').innerHTML = '';
+  $('date').append(wd + ', ', el('b','',MON[d.getUTCMonth()] + ' ' + d.getUTCDate()));
+  const m1 = MON[D(start).getUTCMonth()], m2 = MON[D(end).getUTCMonth()], y = D(end).getUTCFullYear();
+  $('range').innerHTML = '';
+  $('range').append(m1 === m2 ? m1 + ' ' : m1 + ' to ' + m2 + ' ', el('span','',y));
+  $('dow').replaceChildren(...DOW.map((n,i) => el('span', i === dow ? 'on' : '', n)));
+
+  const cd = CONFIG.countdown, left = cd ? diffDays(today, cd.date) : -1, box = $('count');
+  box.replaceChildren();
+  if (left >= 0) {
+    const w = Math.floor(left / 7), r = left % 7, t = el('div'), due = D(cd.date);
+    const parts = [w ? w + (w === 1 ? ' week' : ' weeks') : '', r ? r + (r === 1 ? ' day' : ' days') : ''].filter(Boolean).join(', ');
+    t.append(el('div','cl', left === 0 ? cd.label + ' is due today' : (left === 1 ? 'day until ' : 'days until ') + cd.label),
+      el('div','cs', (left > 6 ? parts + ' \u00B7 ' : '') + 'due ' + MON[due.getUTCMonth()].slice(0,3) + ' ' + due.getUTCDate()));
+    if (left > 0) box.append(el('b','',String(left)));
+    box.append(t);
+  }
+
+  const evs = clean(EVENTS), cells = [];
+  for (let i = 0; i < 28; i++){
+    const iso = addDays(start, i), dd = D(iso), c = el('div','day');
+    if (i % 7 === 0 || i % 7 === 6) c.classList.add('we');
+    if (iso < today) c.classList.add('past');
+    if (iso === today) c.classList.add('today');
+    const num = el('div','num', String(dd.getUTCDate()));
+    if (i === 0 || dd.getUTCDate() === 1) num.prepend(el('small','',MON[dd.getUTCMonth()].slice(0,3)));
+    if (iso === today) num.append(el('small','','Today'));
+    c.append(num);
+    const mine = evs.filter(e => e.date === iso);
+    mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
+    const rest = mine.filter(e => e.type !== 'holiday');
+    rest.slice(0,3).forEach(e => { const ch = el('div','chip'); ch.style.setProperty('--c', COLOR[e.type]); if (e.time) ch.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); ch.append((e.time ? ' ' : '') + e.title); c.append(ch); });
+    if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
+    cells.push(c);
+  }
+  $('grid').replaceChildren(...cells);
+
+  const up = evs.filter(e => e.type !== 'holiday' && e.date >= today).slice(0,3);
+  $('next').replaceChildren(...up.map(e => {
+    const n = diffDays(today, e.date), dd = D(e.date), li = el('li');
+    li.style.setProperty('--c', COLOR[e.type]);
+    const mid = el('div');
+    mid.append(el('div','ti', e.title + (e.type === 'birthday' ? '\u2019s birthday' : '')));
+    mid.append(el('div','wh', DOW[dd.getUTCDay()] + ', ' + MON[dd.getUTCMonth()].slice(0,3) + ' ' + dd.getUTCDate() + (e.time ? ' at ' + e.time : '')));
+    li.append(el('span','bar'), mid, el('span','in', n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'in ' + n + ' days'));
+    return li;
+  }));
+}
+async function loadEvents(){
+  if (!CONFIG.eventsUrl) { $('evNote').textContent = 'No calendar connected'; return; }
+  try { const r = await fetch(CONFIG.eventsUrl, {cache:'no-store'}); const j = await r.json(); if (Array.isArray(j)) { EVENTS = j; $('evNote').textContent = ''; renderDay(); } }
+  catch (e) { /* keep showing the last good events */ }
+}
+
+/* ---------- weather (Open-Meteo, no key needed) ---------- */
+const S = body => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+const CLOUD = 'M14 35h20a8 8 0 0 0 1-15.9A11 11 0 0 0 13.6 21 7 7 0 0 0 14 35z';
+const ICON = {
+  sun: S('<circle cx="24" cy="24" r="8"/><path d="M24 6v4M24 38v4M6 24h4M38 24h4M11.3 11.3l2.8 2.8M33.9 33.9l2.8 2.8M11.3 36.7l2.8-2.8M33.9 14.1l2.8-2.8"/>'),
+  partly: S('<path d="M15 4.5v3M5.5 14h3M8.3 7.3l2.1 2.1M21.7 7.3l-2.1 2.1"/><path d="M10.6 17.4A5.6 5.6 0 1 1 20.4 14"/><path d="' + CLOUD + '" transform="translate(2 5)"/>'),
+  cloud: S('<path d="' + CLOUD + '" transform="translate(0 -3)"/>'),
+  fog: S('<path d="' + CLOUD + '" transform="translate(0 -8)"/><path d="M12 34h24M16 40h16"/>'),
+  rain: S('<path d="' + CLOUD + '" transform="translate(0 -9)"/><path d="M16 33l-2 6M24 33l-2 6M32 33l-2 6"/>'),
+  snow: S('<path d="' + CLOUD + '" transform="translate(0 -9)"/><path d="M15 34v.1M24 34v.1M33 34v.1M19.5 40v.1M28.5 40v.1" stroke-width="3.4"/>'),
+  storm: S('<path d="' + CLOUD + '" transform="translate(0 -9)"/><path d="M25 30l-5 7h6l-3 7"/>')
+};
+function wx(code){
+  if (code === 0) return ['sun','Clear'];
+  if (code <= 2) return ['partly', code === 1 ? 'Mostly clear' : 'Partly cloudy'];
+  if (code === 3) return ['cloud','Cloudy'];
+  if (code <= 48) return ['fog','Fog'];
+  if (code <= 67 || (code >= 80 && code <= 82)) return ['rain', code <= 57 ? 'Drizzle' : 'Rain'];
+  if (code <= 77 || code === 85 || code === 86) return ['snow','Snow'];
+  return ['storm','Thunderstorm'];
+}
+const PR = (mm, cm) => cm > 0 ? (cm < 10 ? cm.toFixed(1) : Math.round(cm)) + ' cm' : (mm > 0 ? (mm < 10 ? mm.toFixed(1) : Math.round(mm)) : '0') + ' mm';
+const HR = n => (n % 12 || 12) + ' ' + (n < 12 ? 'AM' : 'PM');
+const icon = code => { const s = el('span'); s.innerHTML = ICON[wx(code)[0]]; return s.firstChild; };
+function renderWx(w, sample){
+  const [ic, desc] = wx(w.now.code);
+  $('nowIcon').innerHTML = ICON[ic];
+  $('nowTemp').textContent = Math.round(w.now.t) + '\u00B0';
+  $('nowDesc').textContent = desc;
+  $('nowFeels').replaceChildren('Feels like ', el('b','',Math.round(w.now.f) + '\u00B0'));
+  $('nowPrecip').replaceChildren('Precipitation ', el('b','',PR(w.now.mm, w.now.cm)), );
+  $('wxNote').textContent = sample ? '\u00B7 sample' : '';
+  $('hours').replaceChildren(...w.hours.slice(0,4).map(h => {
+    const box = el('div');
+    box.append(el('div','n',HR(h.hour)), icon(h.code), el('div','h',Math.round(h.t) + '\u00B0'), el('div','fl','feels ' + Math.round(h.f) + '\u00B0'), el('div','p',PR(h.mm, h.cm)));
+    return box;
+  }));
+  $('days').replaceChildren(...w.days.slice(0,3).map(d => {
+    const row = el('div'), t = el('div','h',Math.round(d.hi) + '\u00B0');
+    t.append(el('span','',Math.round(d.lo) + '\u00B0'));
+    row.append(el('div','n',DOW[D(d.date).getUTCDay()]), icon(d.code), t, el('div','p',PR(d.mm, d.cm) + ' \u00B7 ' + Math.round(d.pop || 0) + '%'));
+    return row;
+  }));
+}
+async function loadWx(){
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon
+      + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall'
+      + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall&forecast_hours=5'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max&forecast_days=4'
+      + '&timezone=' + encodeURIComponent(CONFIG.tz);
+    const j = await (await fetch(u, {cache:'no-store'})).json(), c = j.current, h = j.hourly, d = j.daily;
+    renderWx({
+      now: {t:c.temperature_2m, f:c.apparent_temperature, code:c.weather_code, mm:c.precipitation, cm:c.snowfall},
+      hours: h.time.map((t,i) => ({hour:+t.slice(11,13), t:h.temperature_2m[i], f:h.apparent_temperature[i], code:h.weather_code[i], mm:h.precipitation[i], cm:h.snowfall[i]})).slice(1),
+      days: d.time.map((date,i) => ({date, code:d.weather_code[i], hi:d.temperature_2m_max[i], lo:d.temperature_2m_min[i], mm:d.precipitation_sum[i], cm:d.snowfall_sum[i], pop:d.precipitation_probability_max[i]})).slice(1)
+    }, false);
+  } catch (e) {
+    if ($('nowTemp').textContent) return; /* keep the last live reading */
+    const t = todayISO(), hr = +new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,hour:'numeric',hourCycle:'h23'}).format(new Date());
+    renderWx({now:{t:1,f:-3,code:3,mm:0,cm:0},
+      hours:[[1,-3],[0,-4],[0,-4],[-1,-5]].map(([tt,f],i) => ({hour:(hr+i+1)%24,t:tt,f,code:3,mm:0,cm:0})),
+      days:[[3,3,-2],[2,2,-3],[2,3,-4]].map(([code,hi,lo],i) => ({date:addDays(t,i+1),code,hi,lo,mm:0,cm:0,pop:0}))}, true);
+  }
+}
+
+tick(); setInterval(tick, 1000);
+loadEvents(); setInterval(loadEvents, 20 * 60 * 1000);
+loadWx(); setInterval(loadWx, 20 * 60 * 1000);
+</script>
+</body>
+</html>
