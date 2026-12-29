@@ -73,10 +73,6 @@ body{display:grid;place-items:center}
 .next .wh{font-size:.92cqw;color:var(--mute);margin-top:.15cqw}
 .next .in{font-size:.92cqw;color:var(--c);font-weight:600;white-space:nowrap}
 </style>
-  <section class="next">
-    <h2>Coming up</h2>
-    <ul id="next"></ul>
-  </section>
 </aside>
 
 <style>
@@ -225,16 +221,6 @@ function renderDay(){
   }
   $('grid').replaceChildren(...cells);
 
-  const up = evs.filter(e => e.type !== 'holiday' && e.date >= today).slice(0,3);
-  $('next').replaceChildren(...up.map(e => {
-    const n = diffDays(today, e.date), dd = D(e.date), li = el('li');
-    li.style.setProperty('--c', COLOR[e.type]);
-    const mid = el('div');
-    mid.append(el('div','ti', e.title + (e.type === 'birthday' ? '\u2019s birthday' : '')));
-    mid.append(el('div','wh', DOW[dd.getUTCDay()] + ', ' + MON[dd.getUTCMonth()].slice(0,3) + ' ' + dd.getUTCDate() + (e.time ? ' at ' + e.time : '')));
-    li.append(el('span','bar'), mid, el('span','in', n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : 'in ' + n + ' days'));
-    return li;
-  }));
 }
 async function loadEvents(){
   if (!CONFIG.eventsUrl) { $('evNote').textContent = 'No calendar connected'; return; }
