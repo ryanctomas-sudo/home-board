@@ -115,6 +115,7 @@ body{display:grid;place-items:center}
 .chip{font-size:calc(var(--fs,1.08) * var(--u));line-height:1.25;font-weight:500;padding:calc(.32 * var(--u)) calc(.4 * var(--u)) calc(.34 * var(--u)) calc(.5 * var(--u));border-radius:calc(.45 * var(--u));border-left:calc(.24 * var(--u)) solid var(--c);background:var(--tint,rgba(134,182,242,.15));color:var(--ink);overflow:hidden;flex:none}
 .chip .tx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .chip .tx.line{display:block;white-space:nowrap}
+.span svg{display:inline-block;width:.95em;height:.95em;vertical-align:-.13em;margin-right:.38em;color:var(--pink)}
 .chip svg{display:inline-block;width:.95em;height:.95em;vertical-align:-.13em;margin-right:.38em;color:var(--c);opacity:.9}
 .chip time{color:var(--c);font-weight:600;font-size:.86em;white-space:nowrap}
 .two .hol,.one .hol{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -166,6 +167,7 @@ const COLOR = {event:'var(--evt)', birthday:'var(--bday)', holiday:'var(--hol)',
 const PINK = (HASH.get('pink') || '').toLowerCase().split(',').map(w => w.trim().replace(/[^a-z0-9 ]/g, '')).filter(Boolean);
 const look = e => e.type === 'event' && PINK.some(w => new RegExp('\\b' + w + '\\b', 'i').test(e.title)) ? 'pink' : e.type;
 const CAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v3"/><path d="M5 20v-8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8"/><path d="M3 20h18"/><path d="M5 15c1.2 0 1.2 1 2.3 1s1.2-1 2.4-1 1.2 1 2.3 1 1.2-1 2.3-1 1.2 1 2.4 1 1.1-1 2.3-1"/></svg>';
+const DOG = "<svg viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 7.500C8 5.300 9.800 4 12 4s4 1.300 4 3.500v2.800c0 1 .700 1.800 1.100 2.800.300.700.300 1.500 0 2.200-.800 2-2.700 3.200-5.100 3.200s-4.300-1.200-5.100-3.200c-.300-.700-.300-1.500 0-2.200.400-1 1.100-1.800 1.100-2.800z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.200\"/><path d=\"M8.600 5C6.300 4.100 3.900 5.400 3.300 8c-.500 2.500 0 5.500 1.400 7.400.600.800 1.800.700 2.200-.200L8.400 11z\" fill=\"currentColor\" opacity=\".62\"/><path d=\"M15.400 5c2.300-.900 4.700.400 5.300 3 .500 2.500 0 5.500-1.400 7.400-.600.800-1.800.700-2.200-.200L15.600 11z\" fill=\"currentColor\" opacity=\".62\"/><path d=\"M10.200 9.500v.01M13.800 9.500v.01\" stroke=\"#2b1c27\" stroke-width=\"2.100\" fill=\"none\"/><path d=\"M10.700 12.900c0-.600.600-.900 1.300-.900s1.300.300 1.300.900-.700 1.300-1.300 1.300-1.300-.700-1.300-1.300z\" fill=\"#2b1c27\"/><path d=\"M12 14.200v1.100M12 15.300c-.600.900-1.700.900-2.200.200M12 15.300c.600.900 1.700.900 2.200.200\" stroke=\"#2b1c27\" stroke-width=\"1.300\" fill=\"none\"/></svg>";
 const TINT = {event:'rgba(134,182,242,.15)', birthday:'rgba(242,147,130,.16)', pink:'rgba(242,154,198,.17)'};
 /* sizing and DOM helpers written by hand so the page also works on older browsers */
 const fill = (node, ...kids) => { while (node.firstChild) node.removeChild(node.firstChild); node.append(...kids); };
@@ -263,7 +265,7 @@ function renderDay(){
     const mine = evs.filter(e => e.date === iso);
     mine.filter(e => e.type === 'holiday').slice(0,1).forEach(e => c.append(el('div','hol',e.title)));
     const rest = mine.filter(e => e.type !== 'holiday');
-    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[look(e)]); ch.style.setProperty('--tint', TINT[look(e)]); if (e.type === 'birthday') { const ic = el('span'); ic.innerHTML = CAKE; tx.append(ic.firstChild); tx.classList.add('line'); } if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
+    rest.slice(0,3).forEach(e => { const ch = el('div','chip'), tx = el('span','tx'); ch.style.setProperty('--c', COLOR[look(e)]); ch.style.setProperty('--tint', TINT[look(e)]); if (e.type === 'birthday' || look(e) === 'pink') { const ic = el('span'); ic.innerHTML = e.type === 'birthday' ? CAKE : DOG; tx.append(ic.firstChild); if (e.type === 'birthday') tx.classList.add('line'); } if (e.time) tx.append(el('time','',e.time.replace(':00','').replace(' ','').toLowerCase())); tx.append((e.time ? ' ' : '') + e.title); ch.append(tx); c.append(ch); });
     if (rest.length > 3) c.append(el('div','more','+' + (rest.length - 3) + ' more'));
     cells.push(c); byDate[iso] = c;
   }
@@ -281,7 +283,7 @@ function renderDay(){
       bar.style.top = slot.offsetTop + 'px';
       bar.style.left = (first.offsetLeft + inset) + 'px';
       bar.style.width = (last.offsetLeft + last.offsetWidth - first.offsetLeft - 2 * inset) + 'px';
-      if (look({type:'event', title: sp.title}) === 'pink') { bar.style.background = '#5a3148'; bar.style.borderLeftColor = 'var(--pink)'; }
+      if (look({type:'event', title: sp.title}) === 'pink') { bar.style.background = '#5a3148'; bar.style.borderLeftColor = 'var(--pink)'; const ic = el('span'); ic.innerHTML = DOG; bar.prepend(ic.firstChild); }
       if (sp.days[m] < today) bar.style.opacity = '.38';
       grid.append(bar);
       k = m + 1;
