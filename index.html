@@ -29,7 +29,7 @@ body{display:grid;place-items:center}
 
 <style>
 .rail{padding:calc(2.2 * var(--u)) calc(2.4 * var(--u)) calc(1.8 * var(--u)) calc(2.8 * var(--u));display:flex;flex-direction:column;border-right:1px solid var(--line);min-width:0;min-height:0}
-.clock{font-family:Outfit,sans-serif;font-weight:300;font-size:calc(6.8 * var(--u));line-height:.95;letter-spacing:-.03em;display:flex;align-items:baseline;gap:calc(.7 * var(--u));font-variant-numeric:tabular-nums}
+.clock{font-family:Outfit,sans-serif;font-weight:300;font-size:calc(6.4 * var(--u));line-height:.95;letter-spacing:-.03em;display:flex;align-items:baseline;gap:calc(.7 * var(--u));font-variant-numeric:tabular-nums}
 .clock small{font-family:Inter,sans-serif;font-size:calc(1.25 * var(--u));font-weight:500;letter-spacing:.12em;color:var(--mute)}
 .date{font-family:Outfit,sans-serif;font-weight:400;font-size:calc(1.95 * var(--u));margin-top:calc(.9 * var(--u));color:var(--ink)}
 .date b{font-weight:400;color:var(--accent)}
@@ -62,7 +62,8 @@ body{display:grid;place-items:center}
 .days .h{font-weight:600}
 .days .h span{color:var(--mute);font-weight:400;margin-left:calc(.5 * var(--u))}
 .days .p{font-size:calc(.92 * var(--u));color:var(--evt);font-weight:600}
-.sun{display:flex;justify-content:space-between;font-size:calc(.95 * var(--u));color:var(--mute);padding:calc(.4 * var(--u)) calc(.2 * var(--u)) 0;margin-top:calc(.3 * var(--u));border-top:1px solid var(--line)}
+.alerting .days>div:nth-child(n+4){display:none}
+.sun{display:flex;justify-content:space-between;font-size:calc(.95 * var(--u));color:var(--mute);padding:calc(.4 * var(--u)) calc(.2 * var(--u)) 0;margin:calc(.3 * var(--u)) 0 calc(.8 * var(--u));border-top:1px solid var(--line)}
 .sun:empty{display:none}
 .sun b{color:var(--ink);font-weight:600;margin-left:calc(.4 * var(--u))}
 </style>
@@ -77,12 +78,12 @@ body{display:grid;place-items:center}
   <div class="sun" id="sun"></div>
 
 <style>
-.baby{margin-top:auto;padding:calc(1.15 * var(--u)) calc(1.3 * var(--u)) calc(1.2 * var(--u));border:1px solid rgba(242,184,75,.38);border-radius:calc(1 * var(--u));background:rgba(242,184,75,.07)}
+.baby{margin-top:auto;padding:calc(.9 * var(--u)) calc(1.3 * var(--u)) calc(1 * var(--u));border:1px solid rgba(242,184,75,.38);border-radius:calc(1 * var(--u));background:rgba(242,184,75,.07)}
 .baby:empty{display:none}
 .baby .bl{font-size:calc(.8 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 .baby .bw{font-family:Outfit,sans-serif;font-size:calc(2.5 * var(--u));line-height:1.1;margin-top:calc(.35 * var(--u));display:flex;align-items:baseline;flex-wrap:wrap}
 .baby .bw small{font-family:Inter,sans-serif;font-size:calc(.98 * var(--u));color:var(--mute);margin-left:calc(.7 * var(--u));white-space:nowrap}
-.baby .bar{height:calc(.5 * var(--u));border-radius:calc(1 * var(--u));background:rgba(255,255,255,.1);margin:calc(.85 * var(--u)) 0 calc(.65 * var(--u));overflow:hidden}
+.baby .bar{height:calc(.5 * var(--u));border-radius:calc(1 * var(--u));background:rgba(255,255,255,.1);margin:calc(.7 * var(--u)) 0 calc(.55 * var(--u));overflow:hidden}
 .baby .bar i{display:block;height:100%;border-radius:calc(1 * var(--u));background:var(--accent)}
 .baby .bs{display:flex;justify-content:space-between;font-size:calc(.98 * var(--u));color:var(--mute)}
 .baby .bs b{color:var(--ink);font-weight:600}
@@ -96,10 +97,8 @@ body{display:grid;place-items:center}
 .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:calc(1.1 * var(--u))}
 .head h1{font-family:Outfit,sans-serif;font-weight:400;font-size:calc(2.5 * var(--u));letter-spacing:-.01em}
 .head h1 span{color:var(--mute)}
-.legend{display:flex;gap:calc(1.6 * var(--u));font-size:calc(.9 * var(--u));color:var(--mute);align-items:center;justify-content:flex-end}
-.legend b{display:inline-block;width:calc(.6 * var(--u));height:calc(.6 * var(--u));border-radius:50%;margin-right:calc(.45 * var(--u));background:var(--c)}
-.legend em{font-style:normal;color:var(--accent);border:1px solid rgba(242,184,75,.4);border-radius:calc(2 * var(--u));padding:calc(.15 * var(--u)) calc(.7 * var(--u));font-size:calc(.78 * var(--u))}
-.legend em:empty{display:none}
+.head em{font-style:normal;color:var(--accent);border:1px solid rgba(242,184,75,.4);border-radius:calc(2 * var(--u));padding:calc(.15 * var(--u)) calc(.7 * var(--u));font-size:calc(.78 * var(--u))}
+.head em:empty{display:none}
 .dow{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(.55 * var(--u));margin-bottom:calc(.55 * var(--u))}
 .dow span{font-size:calc(.82 * var(--u));font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding-left:calc(.9 * var(--u))}
 .dow span.on{color:var(--accent)}
@@ -128,12 +127,7 @@ body{display:grid;place-items:center}
 <main class="cal">
   <div class="head">
     <h1 id="range"></h1>
-  <div class="legend">
     <em id="evNote"></em>
-    <span><b style="--c:var(--evt)"></b>Events</span>
-    <span><b style="--c:var(--bday)"></b>Birthdays</span>
-    <span><b style="--c:var(--hol)"></b>Holidays</span>
-  </div>
   </div>
   <div class="dow" id="dow"></div>
   <div class="grid" id="grid"></div>
@@ -198,7 +192,10 @@ function clean(list){
       const raw = String(e.title || '');
       let type = COLOR[e.type] ? e.type : 'event';
       if (type === 'birthday' && !/birthday|bday/i.test(raw)) type = 'event';
-      return {...e, type, title: raw.replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim()};
+      let nice = raw.replace(/\b[A-Z]{4,}\b/g, w => w.charAt(0) + w.slice(1).toLowerCase());
+      const at = /\s*@\s*(\d{1,2})(?::(\d{2}))?\s*(?:am|pm)?\s*$/i.exec(nice);
+      if (at && e.time && toMin(e.time) % 720 === (+at[1] % 12) * 60 + +(at[2] || 0)) nice = nice.slice(0, at.index);
+      return {...e, type, title: nice.replace(/\s*\((regional|public) holiday\)/i,'').replace(/[\u2019']s\s+(birthday|bday)$/i,'').replace(/\s+(birthday|bday)$/i,'').trim()};
     })
     .sort((a,b) => a.date.localeCompare(b.date) || PRI[a.type] - PRI[b.type])
     .filter(e => { const k = e.date + '|' + e.title.toLowerCase(); if (seen.has(k) || !e.title || (!e.time && HIDE.indexOf(e.title.toLowerCase().replace(/\u2019/g, "'")) > -1)) return false; seen.add(k); return true; })
@@ -332,7 +329,12 @@ function renderWx(w, sample){
   $('nowTemp').textContent = Math.round(w.now.t) + '\u00B0';
   $('nowDesc').textContent = desc;
   fill($('nowFeels'), 'Feels like ', el('b','',Math.round(w.now.f) + '\u00B0'));
-  fill($('nowPrecip'), 'Precipitation ', el('b','',PR(w.now.mm, w.now.cm)), );
+  if (w.now.mm > 0 || w.now.cm > 0 || !w.all) fill($('nowPrecip'), 'Precipitation ', el('b','',PR(w.now.mm, w.now.cm)));
+  else {
+    const nx = w.all.filter(h => h.mm >= 0.1 || h.cm > 0)[0];
+    if (!nx) fill($('nowPrecip'), 'Dry for 2 days');
+    else { const today = todayISO(), day = nx.date === today ? '' : nx.date === addDays(today, 1) ? 'tomorrow ' : DOW[D(nx.date).getUTCDay()] + ' '; fill($('nowPrecip'), nx.cm > 0 ? 'Snow ' : 'Rain ', el('b','', day + HR(nx.hour))); }
+  }
   $('wxNote').textContent = sample ? '\u00B7 sample' : '';
   const T12 = t => { const h = +t.slice(11,13); return (h % 12 || 12) + t.slice(13,16) + (h < 12 ? ' AM' : ' PM'); }, sun = $('sun');
   fill(sun);
@@ -342,7 +344,7 @@ function renderWx(w, sample){
     box.append(el('div','n',HR(h.hour)), icon(h.code), el('div','h',Math.round(h.t) + '\u00B0'), el('div','fl','feels ' + Math.round(h.f) + '\u00B0'), el('div','p',PR(h.mm, h.cm)));
     return box;
   }));
-  fill($('days'), ...w.days.slice(0,3).map(d => {
+  fill($('days'), ...w.days.slice(0,5).map(d => {
     const row = el('div'), t = el('div','h',Math.round(d.hi) + '\u00B0');
     t.append(el('span','',Math.round(d.lo) + '\u00B0'));
     row.append(el('div','n',DOW[D(d.date).getUTCDay()]), icon(d.code), t, el('div','p',PR(d.mm, d.cm) + ' \u00B7 ' + Math.round(d.pop || 0) + '%'));
@@ -353,14 +355,15 @@ async function loadWx(){
   try {
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CONFIG.lat + '&longitude=' + CONFIG.lon
       + '&current=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall'
-      + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall&forecast_hours=5'
-      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunrise,sunset&forecast_days=4'
+      + '&hourly=temperature_2m,apparent_temperature,weather_code,precipitation,snowfall&forecast_hours=48'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunrise,sunset&forecast_days=6'
       + '&timezone=' + encodeURIComponent(CONFIG.tz);
     const j = await (await fetch(u, {cache:'no-store'})).json(), c = j.current, h = j.hourly, d = j.daily;
     renderWx({
       sun: d.sunrise && d.sunset ? {rise: d.sunrise[0], set: d.sunset[0]} : null,
       now: {t:c.temperature_2m, f:c.apparent_temperature, code:c.weather_code, mm:c.precipitation, cm:c.snowfall},
-      hours: h.time.map((t,i) => ({hour:+t.slice(11,13), t:h.temperature_2m[i], f:h.apparent_temperature[i], code:h.weather_code[i], mm:h.precipitation[i], cm:h.snowfall[i]})).slice(1),
+      hours: h.time.map((t,i) => ({date:t.slice(0,10), hour:+t.slice(11,13), t:h.temperature_2m[i], f:h.apparent_temperature[i], code:h.weather_code[i], mm:h.precipitation[i], cm:h.snowfall[i]})).slice(1),
+      all: h.time.map((t,i) => ({date:t.slice(0,10), hour:+t.slice(11,13), mm:h.precipitation[i], cm:h.snowfall[i]})).slice(1),
       days: d.time.map((date,i) => ({date, code:d.weather_code[i], hi:d.temperature_2m_max[i], lo:d.temperature_2m_min[i], mm:d.precipitation_sum[i], cm:d.snowfall_sum[i], pop:d.precipitation_probability_max[i]})).slice(1)
     }, false);
   } catch (e) {
@@ -368,7 +371,7 @@ async function loadWx(){
     const t = todayISO(), hr = +new Intl.DateTimeFormat('en-US',{timeZone:CONFIG.tz,hour:'numeric',hourCycle:'h23'}).format(new Date());
     renderWx({now:{t:1,f:-3,code:3,mm:0,cm:0},
       hours:[[1,-3],[0,-4],[0,-4],[-1,-5]].map(([tt,f],i) => ({hour:(hr+i+1)%24,t:tt,f,code:3,mm:0,cm:0})),
-      days:[[3,3,-2],[2,2,-3],[2,3,-4]].map(([code,hi,lo],i) => ({date:addDays(t,i+1),code,hi,lo,mm:0,cm:0,pop:0}))}, true);
+      days:[[3,3,-2],[2,2,-3],[2,3,-4],[3,2,-5],[3,1,-6]].map(([code,hi,lo],i) => ({date:addDays(t,i+1),code,hi,lo,mm:0,cm:0,pop:0}))}, true);
   }
 }
 
